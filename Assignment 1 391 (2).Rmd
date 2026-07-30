@@ -1,0 +1,148 @@
+---
+title: "Assignement 1 391"
+output: pdf_document
+date: "2026-03-09"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+1.  
+
+    (a) A coin is tossed 12 times. How many possible outcomes does the sample space of this random experiment have? As a coin has a only two outcomes, heads or tails, then each of the 12 tosses has 2 outcomes each. We can therefore do $2^{12}=4096$. So there are 4096 possible outcomes in this sample space.
+
+    (b) A 6-sided die is rolled nine times and the nine numbers obtained are recorded. How many possible outcomes does the sample space of this experiment have? This is the same as question a except it is now 6 outcomes per dice for each of the 9. As it is the same number of outcomes for each die, we can do $6^9=10077696$. So there are 10,077,696 possible outcomes in this sample space.
+
+2.  Assume the sample space of some experiment is
+
+$$\Omega={0,1,2,3,4,5,6,7,8,9}.$$
+
+If $A={2,3,4,5,6}$ and $B={3,4,7,8,9}$, verify each of the following equalises due to De Morgan.
+
+(a) $\overline{A\cup B}=\overline{A}\cap\overline{B}$
+
+First, $\overline{A}=$ {0,1,7,8,9} and $\overline{B}$ = {0,1,2,5,6} as they are the complements, or whats not A and B respectively. For $A\cap B$ is for what numbers are both A and B which is just {3,4}, while $A\cup B$ is whats in either A or B, which is {2,3,4,5,6,7,8,9}. Now that we have whats in the $\Omega$ of $A\cup B$ we then know whats not in it, which means $\overline{A\cup B}=$ {0,1}. We can then find that $\overline{A}\cap\overline{B}$ is also just {0,1} as this is whats in both complements of $\overline{A}~and~\overline{B}$. This then means that {0,1} = {0,1}, meaning $\overline{A\cup B}=\overline{A}\cap\overline{B}$
+
+(b) $\overline{A\cap B}=\overline{A}\cup\overline{B}$
+
+As $A\cap B=$ {3,4}, then $\overline{A\cap B}=$ {0,1,2,5,6,7,8,9}. The other side $\overline{A}\cup\overline{B}=$ {0,1,7,8,9} $\cup$ {0,1,2,5,6} = {0,1,2,5,6,7,8,9}. Which shows {0,1,2,5,6,7,8,9} = {0,1,2,5,6,7,8,9} meaning that $\overline{A\cap B}=\overline{A}\cup\overline{B}$
+
+3.  Suppose the probability that a new car battery works reliably for over 10,000 km is 0.8, the probability that it works reliably for over 25,000 km is 0.6, and the probability that it works reliably for over 35,000 km is 0.25.
+
+If a new car battery is still working after 10,000 km, what is the probability that.
+
+P(X\>10000)=0.8, P(X\>25000)=0.6, P(X\>35000)=0.25
+
+(a) its total reliable lifetime will exceed 25,000km?
+
+As this is a conditional probablilty, as to reach 25000km you have to pass 10000km. So $P(X>25000|X>10000)=\frac{P(X>25000\cap ~X>10000)}{P(X>10000)}=\frac{P(X>25000)}{P(X>10000)}=\frac{0.6}{0.8}=0.75$
+
+(b) its additional reliable lifetime will exceed 25,000km?
+
+$P(X>35000|X>10000)=\frac{P(X>35000\cap ~X>10000)}{P(X>10000)}=\frac{P(X>35000)}{P(X>10000)}=\frac{0.25}{0.8}=0.3125$
+
+4.  Let $X$ be a discrete random variable that takes on values 0, 2, 4 with probabilities $\frac{1}{2},\frac{3}{8},\frac{1}{8}$, respectively.
+
+<!-- -->
+
+(a) Calculate $E[X]$. The expectation of X is $E[X]=\sum_ix_ip(x_i)$. Substituting in our values of x, we get $E[X]=0* \frac{1}{2}+2*\frac{3}{8}+4*\frac{1}{8}=\frac{3}{4}+\frac{2}{4}=\frac{5}{4}$.
+
+(b) Use proposition 1 to compute $E[X^2]$. based on proposition 1, $E[Y]=E[g(X)]=\sum_ig(x_i)px(x_i)$ where $Y=g(x)=x^2$ where Y is a function of the random variable X when we square its possible values, giving us. $E[X^2]=\sum_ix_i^2px(x_i)$. which is just the same as our previous equation in a, except now our x values 0, 2, and 4 are squared. Giving us $0^2*\frac{1}{2}+2^2*\frac{3}{8}+4^2*\frac{1}{8}$ which is then $4*\frac{3}{8}+16*\frac{1}{8}=\frac{12}{8}+\frac{16}{8}=\frac{7}{2}$.
+
+(c) Calculate Var(X) using the two alternative formula given on page 23 of the lecture notes.
+
+    As we know both what $E[X^2]=3.5$ and $E[(X)^2]=1.5625$, So using the first equation for Var(X) we can do $Var[X]=E[X^2]-E[X]^2=3.5-1.5625=1.9375$. The second formula for Var(X) is given by $Var(X)=E[(X-\mu)^2]=\sum_x(x-\mu)^2p(x)=(0-1.25)^2(\frac{1}{2})+(2-1.25)^2(\frac{3}{8})+(4-1.25)^2(\frac{1}{8})$. $= -1.25^2(\frac{1}{2})+0.75^2(\frac{3}{8})+2.75^2(\frac{1}{8})=0.78125+0.2109375+0.9453125=1.9375$. which is the same as the first formula.
+
+(d) Explain whether or not X is binomial random variable. No this is not a binomial distribution. For is to be a binomial distribution, as variables must take 0,1,2,....,n values, while this questions values take 0,2,4.
+
+The first is $Var(X) = E[(X-\mu)^2]$
+
+5.  If X is an interger-valued random variable, its p.m.f is related to its c.d.f. by $p(x)=F(x)-F(x-1)$, where $p(x)=P(X=x)$ and $F(x)=P(X\leq x)$. The followng table shows the c.d.f of such an integer valued random variable, X.
+
+![](images/clipboard-2345563447.png){width="84"}
+
+(a) Graph or sketch the p.m.f. and c.d.f of X - We first need to get our P(X = x) values which should jut be F(x)-F(x-1) or the f(x) - the one before it. so $P(X=0)=0.00-0=0.00$,$P(X=1)=0.15-0.00=0.15$, $P(X=2)=0.30-0.15=0.15$, $P(X=3)=0.75-0.30=0.45$, $P(X=4)=0.80-0.75=0.05$, $P(X=5)=1.00-0.80=0.20$. We can now graph both.
+
+![](images/clipboard-2457844503.png)
+
+(b) $E[X]=\sum^6_{i=1}x_ip(x_i)=0*0+1*0.15+2*0.15+3*0.45+4*0.05+5*0.20=0.15+0.3+1.35+0.20+1=3$ $E[X^2]=0^2*0+1^2*0.15+2^2*0.15+3^2*0.45+4^2*0.05+5^2*0.20=10.6$
+
+    $Var[X]=E[(X-\mu)^2]=E[X^2]-E[X]^2=10.6-3^2=1.6$
+
+<!-- -->
+
+6.  Each of the members of a five judge panel will independently make a correct decision with probability 0.8.
+
+    (a) if X is the number of judges who make the correct decision, state what distribution X follows, then write down the p.m.f of X. It is a binomial distribution as we are looking at the number of success of a fixed number of judges, with all of them having a constant probability of 0.8. So $X\sim Binomial(5,0.8)$ then the p.m.f is $P(X=x)=\binom{5}{x}p^x(1-p)^{5-x}$
+
+    (b) If the panels decision is made by majority rule, calculate the probability the panel makes the correct decision. If the majority is correct, then it would be all decisions that are equal to 3 or greater, $P(X\ge3)$ which we can get by computing the probability of $P(X=5)+P(X=4)+P(X=3)$. So,
+
+    $P(X=3)=\binom{5}{3}0.8^3(1-0.8)^{5-3} =10(0.512)(0.04)=0.2048$
+
+    $P(X=4) = \binom{5}{4}0.8^4(1-0.8)^{5-4}=5(0.4096)(0.2)=0.4096$.
+
+    $P(X = 5) =1(0.8^5)1=0.32768$. Then we can just add them, $0.2048+0.4096+0.32768=0.94208,~P(X\ge3)=0.94208$. So if the panels decision is made by majority rule, the probability the panel makes the correct decision is 0.94208.
+
+    (c) Given that 4 of the judges agreed, calculate the probability the panel made the correct decision. This is just P(X=4) which we calculated in (b), so $P(X=4) = \binom{5}{4}0.8^4(1-0.8)^{5-4}=5(0.4096)(0.2)=0.4096$. So If exactly four judges make the correct decision, the probability of this event is 0.4096.
+
+    (d) Using dinom, pbinom, qbinom as necessary, give R code and results to answer parts (b) and (c) again.
+
+    ```{r echo=TRUE}
+    b_redo <- pbinom(2, 5, 0.8, lower.tail = FALSE)
+    b_redo
+
+    c_redo <- dbinom(4, 5, 0.8)
+    c_redo
+    ```
+
+7.  The life of a certain brand of car tyre is normally distributed with mean 65,000 km and standard deviation 5,000 km. Use relevant R functions to answer the following questions.
+
+    (a) Calculate the probability that such a tyre lasts over 75,000 km.
+    (b) Calculate the probability that it lasts between 60,000 and 68,000 km.
+
+    ```{r echo=TRUE}
+    a_norm <- pnorm(75000, mean = 65000, sd = 5000, lower.tail = FALSE)
+    round(a_norm, digits = 4)
+
+    b_norm <- pnorm(68000, mean = 65000, sd = 5000) - pnorm(60000, mean = 65000, sd = 5000)
+    round(b_norm, digits = 4)
+    ```
+
+8.  Suppose the number of times that a person contracts a cold in a given year is a Poisson random variable with parameter $\lambda=4$. A new wonder drug (based on large quantities of vitamin C) has just been marketed. The new drug reduces the Poisson parameter to $\lambda=2.5$ for 75% of the population and has no appreciable effect on colds for the other 25% (i.e., for this case $\lambda$ stays the same as before).
+
+    (a) Recall that the $multiplication~rule~for~probabilities~states~that$.
+
+    $$P(A\cap B)=P(A|B)P(B)=P(B|A)P(A)$$for two events A and B (with $P(A) \neq0\neq P(B))$. Use one of these formulae to find the probability that a randomly selected individual who tries the new drug for a year has 2 colds in that time and finds that the drug is beneficial. $P(A|B)P(B)=P(Colds|Beneficial)P(Beneficial)$. We already have $P(B)=0.75$ as stated in the question (As 75% is beneficial at reduces colds). So to then find $P(X=2)$ we use the p.m.f for $X\sim Poisson(\lambda)$ which is $p(x)=\frac{e^{-\lambda}\lambda^x}{x!}$, which is then $p(2)=\frac{e^{-2.5}2.5^2}{2!}=0.2565$. So then $P(A|B)P(B)=P(A\cap B)=0.2565*0.75=0.1924$.
+
+    (b) For two events C and D, the law of total probability states that
+
+    $$P(C)=P(C\cap D)+P(C\cap D^c)=P(C|D)P(D)+P(C|D^c)P(D^c),$$
+
+    provided that $0\neq P(D)\neq 1$.
+
+    Use this law to find the probability that after taking the new drug, the number of colds a randomly selected person contracts in a year equals 2. $P(C)=P(X=2)$. We already computed $P(C|D)P(D)$ in a, so we only need to compute $P(C|D^c)P(D^c)$. We can then write this with the p.m.f from a, $\frac{e^{-4}4^2}{2!}(0.25)=0.14652511111*0.25=0.0366$. This means that $P(C|D)P(D)+P(C|D^c)P(D^2)=0.1924+0.0366=0.2290$. So $P(X=2)=0.2290$.
+
+    (c) If an individual tries the drug for a year and has 2 colds in that time, how likely is it that they found found the drug beneficial. To find $P(B|A) = P(beneficial|2)$ we can use Bayes rule, where $P(A|B)=\frac{P(B|A)P(A)}{P(B)}=\frac{P(B|A)P(A)}{P(B|A)P(A)+P(B|A^c)P(A^c)}$. which is just our answers from a and b. so $P(B|A)=\frac{0.1924}{0.2290}=0.8402$. So the probability that individual that tries the drug has 2 colds and found the drug beneficial 0.8402.
+
+9.  If X is a discrete random variable following a Poisson distribution with parameter $\lambda$, Its moment generating function is given by
+
+$$M(t)=e^{\lambda(e^t-1)}.$$
+
+(Notice that the exponent of e in the above formula is $\lambda(e^t-1)$.)
+
+by differentiating once with respect to t, we can show that
+
+$$M'(t)=\lambda e^{t+\lambda(e^t-1)}.$$
+
+by differentiating one more time with respect to t it follows that
+
+$$M''(t)=\lambda e^{t+\lambda(e^t-1)}+\lambda^2e^{2t+\lambda(e^t-1)}.$$
+
+(a) By substituting t=0 in the above equations, find M(0), M'(0), and M''(0).
+
+Substituting $t=0$ into our equation we get $M(0)=e^{\lambda(e^0-1)}=e^{\lambda(1-1)}=e^{\lambda(0)}=e^0=1$, so M(0)=1. for our second equation we get $M'(0)=\lambda e^{0+\lambda(e^0-1)}=\lambda e^{\lambda(1-1)}=$ $\lambda e^{\lambda(0)}=\lambda e^0=\lambda*1=\lambda$, So $M'(0) = \lambda$. Lastly, $M''(0)=\lambda e^{0+\lambda(e^0-1)}+\lambda^2e^{2*0+\lambda(e^0-1)}$. Firstly we can make the first part of the equation $\lambda$ as this is just the answer to $M'(0)$, so we only need to work out the second part. So, $\lambda^2e^{2*0+\lambda(e^0-1)}=\lambda^2e^{\lambda(0)}=\lambda^2e^0=\lambda^2*1=\lambda^2$. So we then have $\lambda^2+\lambda$
+
+(b) Use part a of this problem to find $E[X], E[X^2]~and~Var(X)$.
+
+As the first moment of the MGF is equal to the first moment of the distribution of X, so $M'(0)=E[X]$, This is the same for the second moment and the second value of the expectation of X, so $M''(0)=E[X^2]$, meaning $E[X]=\lambda$, and $E[X^2]=\lambda^2+\lambda$. The equation for $Var(X)=E[X^2]-(E[X])^2$, which ends up just being $(\lambda^2+\lambda)-(\lambda^2)=\lambda^2+\lambda-\lambda^2=\lambda$so, $Var(X)=\lambda$

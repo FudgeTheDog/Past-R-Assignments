@@ -1,0 +1,221 @@
+---
+title: "STAT293 Assignment 4"
+output: pdf_document
+header-includes:
+- \usepackage{multirow}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r global_options, include=FALSE}
+library(knitr)
+options(encoding = "UTF-8")
+opts_chunk$set(fig.width = 10, fig.height = 5, echo = TRUE, warning = FALSE, message = FALSE, dpi=300)
+```
+
+```{=latex}
+\begin{enumerate}
+\item Snijders and Bosker (1999) (\emph{Multilevel Analysis. An Introduction to Basic and Advanced Multilevel Modelling}) reported on a dataset on language test scores for 2287 Grade 8 pupils (aged about 11 years) from schools in the Netherlands.  Only the following variables from the dataset are of interest:
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Variable & Description \\
+\hline
+\texttt{lang}  & Language test scores \\
+\texttt{IQ} & Verbal IQ score \\
+\texttt{SES} & Socio-economic score of pupil's family. \\
+\texttt{COMB}  & Were the pupils taught in a multi-grade class? Classes which contained pupils  \\
+& from grades 7 and 8 are coded 1, but only eighth-graders were tested.\\
+\hline
+\end{tabular}
+\end{center}
+
+
+The data are available in the file \texttt{nlschools.csv}.  You'll use the data to explore the relationship between \texttt{lang} and the predictors \texttt{IQ}, \texttt{SES} and \texttt{COMB}.
+\end{enumerate}
+```
+
+(a). Write the equation and assumptions for the model to be fitted with all three predictors included. $lang_i=\beta_0+\beta_1IQ_i+\beta_2SES_i+\beta_3COMB_i+\epsilon_i$ with assumptions that the relationship between $lang_i$ and $IQ-i,~SES_i,~and~COMB_i$ is approximately linear, that $\epsilon_i\sim~iid~N(0,\sigma^2)$, and that the errors are uncorrelated or $Cov(\epsilon_i,\epsilon_j)=0$
+
+(b). Fit the model in part (a) and conduct a test for overall model adequacy. Include the hypotheses, test statistic, p-value and conclusion in your answer.
+
+```{r echo=TRUE}
+library(readr)
+nlschools <- read_csv("nlschools.csv")
+View(nlschools)
+Languagemodel <- lm(lang ~ IQ + SES + COMB, data = nlschools)
+summary(Languagemodel)
+```
+
+$H0:\beta_1=\beta_2=\beta_3=0$ and $H1:\beta_j\neq0~for~atleast~one~j$
+
+$F_{3,2283}=524.6,~p-value<0.001$. We reject H0 at the $\alpha=0.05$ significance level and conclude that at least on of the predictors IQ, SES, or COMB contributes significantly to the model.
+
+(c). Use the default residual diagnostic plots that R provides to check model assumptions and identify potential influential observations. Comment on your results.
+
+```{r echo=TRUE}
+par(mfrow=c(2,2))
+plot(Languagemodel)
+```
+
+The Residual vs fitted values graph shows that the residuals equally spread across the line without any distinct pattern, indication there are no non-linear relationships
+
+The QQ-plot is used to check for the assumption of normality of residuals. The residual points seem to follow closely to the line well and do not deviate severely, suggesting the assumption is met.
+
+The Scale-Location plot is used to check for the assumption of equal variance. We can see all the points are equally distributed like a cloud around the line without any clear funneling or patterns, indicating the assumption is met.
+
+Lastly the Residual vs Leverage plot to check for influential points. No point is drastically outside the cooks distance, however 3 points do have large leverage (828, 1974, 2057) and require examining.
+
+(d). Investigate whether any of the observations are influential on the regression coefficients. Give the number of influential observations (if any) and provide any relevant plots to illustrate your answer.
+
+```{r echo=TRUE}
+res.jack <-rstudent(Languagemodel)
+sd.res.jack <-sqrt(sum(res.jack^2)/2283)
+lim<-3*sd.res.jack
+lim
+outliersLanugage <- res.jack[abs(res.jack)>lim]; outliersLanugage
+outliersLanugage
+```
+
+This output from the jackknife residuals shows that 11 points are above the outlier threshold of 3.004054 including points 828 and 2057 that we saw in the residual vs leverage plot.
+
+```{r echo=TRUE}
+hii <- hat(model.matrix(Languagemodel))
+plot(hii,type="h", ylab="Leverage")
+abline(h=2*4/2287)
+```
+
+We can then see there are a large amount of points above the threshold and are leverage points including 5 that are larger then 0.006.
+
+```{r echo=TRUE}
+CDL <- cooks.distance(Languagemodel)
+plot(CDL, type="h", ylab="Cook's Distance")
+abline(h=4/2283, lty=2, col="red")
+```
+
+This cooks distance plot shows multiple points that are extremely large around 828 and 2057, as well as around 58, 1974, and 1500.
+
+```{r echo=TRUE}
+dfb1<-dfbeta(Languagemodel)
+par(mfrow=c(1,2))
+for(j in 2:3){
+  dfb<-dfb1[,j]
+  cutoff<-2/sqrt(2287)
+  plot(abs(dfb),ylab="DFBETAS", main=colnames(dfb1)[j], type="h",
+       ylim=c(0,max(c(dfb,cutoff))))
+  abline(h=cutoff, col="red", lty=2)}
+```
+
+We can see that there are no points that are influential on the regression coefficients. Only points to note would be 828, 1974, and 2057 that could influence the predicting ability of the model, but nothing overly influential or needed to be removed.
+
+(e). Perform variable selection using Mallow's $C_p$ statistic. List the predictors you would include in your selected model.
+
+```{r echo=TRUE}
+library(leaps)
+x<-model.matrix(Languagemodel)[,-1]
+y<-nlschools$lang
+MCpLanguage<-leaps(x,y)
+library(faraway)
+Cpplot(MCpLanguage)
+```
+
+We would include all 3 predictors as the full model is seen to have around 4 p and cp, which is what we want as our p+1 = 4.
+
+(f.) Suppose the 2287 pupils in the data set were from 132 classes in 131 schools. What does this imply about the assumption of independence for the model in part (a)? Explain your answer briefly.
+
+The assumption would be violated as the pupils in the classes and schools would be correlated with each other, so that the observations therefore wouldn't be independent of each other.
+
+(g.) Are the conclusions you reached in your analyses (parts (b), (c), (d), (e)) reliable? Explain your answer briefly.
+
+The conclusions reached in each part would be unreliable. This is because we suspect that the assumption of independence of observations is violated, so our results would not be accurate.
+
+2.  For the model fitted in Question 1(b) above, give the dimensions of the following matrices. If the multiplication is not possible then say so. Show your working.
+
+a\. $\bf y'$ is 1 x n vector of response variable lang due to the '. So it is (1 x 2287) matrix
+
+b\. $(\bf X'\bf X)^{-1}$ - $\bf X$ has n rows x p+1 columns matrix, and $\bf X'$ is p+1 rows x n columns. So an $(\bf X'\bf X)^{-1}$ matrix is (p+1) \* (1+p) which is (4 x 4) matrix
+
+c\. $\hat{\boldsymbol{\beta}}\bf X'\bf y~-~\hat\beta=(4*1), X'=(4*2287), y=(2287*1).$ We can then get this down to a equation of (4 x 1) \* (4 x 1) as (4 x 2287) has the same amount of rows as (2287 x 1) has columns, making a (4 x 1). However we cannot combine anymore at the $\hat\beta$ matrix doesn't have the same number of columns as the $\bf X'y$ matrix (4 $\neq$ 1). So cant combine anymore.
+
+d\. $\bf X(\bf X'\bf{X})^{-1}\bf X'$ This is a hat matrix and is combine able. $\bf X$ is 2287 x 4, $\bf (X'X)$ is 4 x 4 as seen before, and we then multiple by (2287 x 4) x (4 x 4) x (4 x 2287) as the columns and rows of $\bf (X'X)$ and the columns of $\bf X$ and the rows of $\bf X'$ are all = 4, we can combine to make a (2287 x 2287) matrix
+
+```{=latex}
+\begin{enumerate}
+\item  In this question you will work with a dataset from the Vietnam Living Standards Survey (VLSS) for the year 1999.  The survey was part of the Living Standards Measurement Study (LSMS) household surveys conducted in a number of developing countries with technical assistance from the World Bank.  A total of 5999 households were included in the survey.  The variables of interest in the dataset are:
+    
+    \begin{tabular}{ll}
+    \hline
+        Variable    &   Description \\
+    \hline
+    \verb+sex+  &   Gender of household head (\texttt{male, female}) \\
+    \verb+age+  &   Age of household head \\
+    \verb+educyr+   &   Number of years of formal education of household head \\
+    \verb+farm+     &   Farm household? (yes, no) \\
+    \verb+urban+ &      Urban household? (yes,no) \\
+    \verb+hhsize+ &     Household size (small=1-3 people, medium=4-6 people, large= 7 or more people)\\
+    \verb+lntotal+ &    log household total expenditure \\
+    \verb+lnrlfood+     &   log household food expenditure \\ 
+    \verb+lnmed+    &   log household medical expenditure\\
+    \hline
+    \end{tabular}
+    
+The data are available in the file \texttt{VietNamH.csv}.  You'll use the data to explore the relationship between \texttt{lnmed} and all the other variables in the table above as predictors.
+
+\end{enumerate}
+```
+
+a\. In a model that includes all predictors (first eight variables in the table above), how many rows and columns will the design matrix have?
+
+The model contains 5999 rows as there are 5999 households, there are 8 predictors in the table so there would be 8 columns, However for the design matrix we also include the intercept as a reference level. So the design matrix would 5999 x 9
+
+b\. Fit a multiple linear regression model including all eight predictors. Calculate a 98% confidence interval for the coefficient of the urban predictor.
+
+```{r echo=TRUE}
+library(readr)
+VietNamH <- read_csv("VietNamH.csv")
+View(VietNamH)
+
+Vietmodel <- lm(lnmed ~ sex + age + educyr + farm + urban + hhsize + 
+                  lntotal + lnrlfood, data = VietNamH)
+coef(summary(Vietmodel))
+confint(Vietmodel, "urbanyes", level = 0.98)
+exp(confint(Vietmodel, "urbanyes", level = 0.98))
+```
+
+The 98% confidence interval for the coefficient of the predictor urban is (-0.75, -0.27) which suggests when all other predictors are held constant, urban households pay significantly less on medical expenses than rural households. This means they spend between 52.9% to 23.4% less on medical expenditure.
+
+c\. Fit a multiple linear regression model that leaves out the predictor lntotal from the model you fitted in part (b). When comparing your model summary with that for the model in part (b) you will notice a change of sign in the regression coefficient for lnrlfood. What regression problem is indicated by the change in sign?
+
+```{r echo=TRUE}
+Vietmodel2 <- lm(lnmed ~ sex + age + educyr + farm + urban + hhsize + lnrlfood, data = VietNamH)
+summary(Vietmodel)
+summary(Vietmodel2)
+
+```
+
+lnrlfood coefficient estimate is different between the model with and without predictor lntotal, from -1.647205 to 0.480008 for a difference of 1.167197. This will be due a problem with the assumption of multicollinearity as the variables lnrlfood and lntotal are highly correlated variables, giving us a inaccurate estimate in the first model.
+
+d\. Apply a stepwise variable selection procedure using AIC and BIC to the model in part (c). List the predictors included in the final selected model in each case.
+
+```{r echo=TRUE}
+step(Vietmodel2, vol~1, direction = "both")
+step(Vietmodel2, vol~1, direction = "both", k=log(5999))
+```
+
+For the AIC Stepwise regression the listed predictors in the final model are sex, age, lnrlfood, and hhsize, with the "none" AIC value at 12004. For the BIC Stepwise regression the listed predictors in the final model are hhsize, lnrlgood, and age with the "none" BIC value at 12043
+
+e\. Perform variable selection using Mallow's $C_p$ statistic on the model in part (c). List the predictors you would include in your selected model.
+
+```{r echo=TRUE}
+library(leaps)
+x <- model.matrix(Vietmodel2)[,-1]
+y <- VietNamH$lnmed
+MCPViet <- leaps(x,y)
+library(faraway)
+Cpplot(MCPViet)
+```
+
+Using the Mallow's Cp plot for Vietnam Log household medical expenditure, we can see the best model is the one that uses predictors 2678 as it has the smallest p and Cp values which are also less then 9. These predictors are age, sex, hhsizemedium, hhsizesmall, and lnrlfood which makes sense looking back at our summary of Vietmodel2 excluding lntotal as all 4 of those predictors are the only ones significant at \<0.001, the only other predictor not include which was significant was sexmale.

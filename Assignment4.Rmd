@@ -1,0 +1,95 @@
+---
+title: "STAT293 Assignment 4"
+output: pdf_document
+header-includes:
+- \usepackage{multirow}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r global_options, include=FALSE}
+library(knitr)
+options(encoding = "UTF-8")
+opts_chunk$set(fig.width = 10, fig.height = 5, echo = TRUE, warning = FALSE, message = FALSE, dpi=300)
+```
+
+*Submit your assignment online via Nuku. Where you use R to obtain your answer, provide the code and output in addition to your answer to the question asked. Make sure the code and output are easily readable.*
+
+\begin{enumerate}
+
+\item Snijders and Bosker (1999) (\emph{Multilevel Analysis. An Introduction to Basic and Advanced Multilevel Modelling}) reported on a dataset on language test scores for 2287 Grade 8 pupils (aged about 11 years) from schools in the Netherlands.  Only the following variables from the dataset are of interest:
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Variable & Description \\
+\hline
+\texttt{lang}  & Language test scores \\
+\texttt{IQ} & Verbal IQ score \\
+\texttt{SES} & Socio-economic score of pupil's family. \\
+\texttt{COMB}  & Were the pupils taught in a multi-grade class? Classes which contained pupils  \\
+& from grades 7 and 8 are coded 1, but only eighth-graders were tested.\\
+\hline
+\end{tabular}
+\end{center}
+
+
+The data are available in the file \texttt{nlschools.csv}.  You'll use the data to explore the relationship between \texttt{lang} and the predictors \texttt{IQ}, \texttt{SES} and \texttt{COMB}.
+
+\begin{enumerate}
+    \item Write the equation and assumptions for the model to be fitted with all three predictors included. $lang_i=\beta_1+\beta_2IQ_i\beta_3SES_i+\beta_4COMB_i+\epsilon_i$ 
+    \item Fit the model in part (a) and conduct a test for overall model adequacy.  Include the hypotheses, test statistic, p-value and conclusion in your answer.
+    
+
+
+
+    \item Use the default residual diagnostic plots that R provides to check model assumptions and identify potential influential observations.  Comment on your results.
+    \item  Investigate whether any of the observations are influential on the regression coefficients.  Give the number of influential observations (if any) and provide any relevant plots to illustrate your answer.
+    \item  Perform variable selection using Mallow's $C_p$ statistic. List the predictors you would include in your selected model.
+    \item Suppose the 2287 pupils in the dataset were from 132 classes in 131 schools.  What does this imply about the assumption of independence for the model in part (a)?  Explain your answer briefly.
+    \item Are the conclusions you reached in your analyses (parts (b), (c), (d), (e)) reliable? Explain your answer briefly. 
+\end{enumerate}
+
+\item For the model fitted in Question 1(b) above, give the dimensions of the following matrices. If the multiplication is not possible then say so. Show your working.
+\begin{enumerate}
+  \item $\bf y'$
+    \item $(\bf X'\bf X)^{-1}$
+    \item $\hat{\boldsymbol{\beta}}\bf X'\bf y$ 
+    \item $\bf X(\bf X'\bf{X})^{-1}\bf X'$
+\end{enumerate}
+
+\newpage
+
+
+\item  In this question you will work with a dataset from the Vietnam Living Standards Survey (VLSS) for the year 1999.  The survey was part of the Living Standards Measurement Study (LSMS) household surveys conducted in a number of developing countries with technical assistance from the World Bank.  A total of 5999 households were included in the survey.  The variables of interest in the dataset are:
+    
+    \begin{tabular}{ll}
+    \hline
+        Variable    &   Description \\
+    \hline
+    \verb+sex+  &   Gender of household head (\texttt{male, female}) \\
+    \verb+age+  &   Age of household head \\
+    \verb+educyr+   &   Number of years of formal education of household head \\
+    \verb+farm+     &   Farm household? (yes, no) \\
+    \verb+urban+ &      Urban household? (yes,no) \\
+    \verb+hhsize+ &     Household size (small=1-3 people, medium=4-6 people, large= 7 or more people)\\
+    \verb+lntotal+ &    log household total expenditure \\
+    \verb+lnrlfood+     &   log household food expenditure \\ 
+    \verb+lnmed+    &   log household medical expenditure\\
+    \hline
+    \end{tabular}
+    
+The data are available in the file \texttt{VietNamH.csv}.  You'll use the data to explore the relationship between \texttt{lnmed} and all the other variables in the table above as predictors.
+    
+\begin{enumerate}
+    \item In a model that includes all predictors (first eight variables in the table above), how many rows and columns will the design matrix have?  
+        \item Fit a multiple linear regression model including all eight predictors.  Calculate a 98\% confidence interval for the coefficient of the \texttt{urban} predictor.
+        \item Fit a multiple linear regression model that leaves out the predictor \texttt{lntotal} from the model you fitted in part (b).  When comparing your model summary with that for the model in part (b) you will notice a change of sign in the regression coefficient for \texttt{lnrlfood}.  What regression problem is indicated by  the change in sign?
+        \item Apply a stepwise variable selection procedure using AIC and BIC to the model in part (c).  List the predictors included in the final selected model in each case.
+        \item Perform variable selection using Mallow's $C_p$ statistic on the model in part (c). List the predictors you would include in your selected model.
+\end{enumerate}
+
+
+ \end{enumerate}

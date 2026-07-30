@@ -1,0 +1,214 @@
+---
+title: "STAT395 Assignment 4"
+author: "Connor"
+date: "2026-05-19"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#Question 1
+
+![](images/clipboard-3079222820.png){width="456"}
+
+a)  Target Population: A group of units we intend to draw conclusions about
+
+b)  Survey population: members of the population that are able to be surveyed
+
+c)  Sample frame: This is a list of all units or individuals in a survey population.
+
+d)  Scope: the set of units or individuals in the sample frame that are from the target population that you want to draw conclusions about - those not in this set are out of scope and not from the target population.
+
+e)  Coverage: Members of the target population that appear in the sample frame - those who aren't in the sample frame but in the target population are out of coverage.
+
+#Question 2
+
+a)  A screening sample is a sample taken when we want to sample a population that doesn't have a suitable frame, but members of that target population can be on a large sample frame. an example of this would be those who regularly go to the zoo. We would take a whole population data frame, and then ask question such as "Have you been to the zoo" to find eligible people of this target population of regular zoo goers.
+
+b)  Snowball sampling is where participants in a survey refer other members of there population/community. This is particularly useful for sampling hidden communities such as illegal ones, such as drug users where participants already in the survey ask other drug users to also participate in the survey There is a risk of selection bias in snowball sampling, as those referring others could only be referring those they know or in there own mini group within that target population. This could cause misleading results and conclusions being drawn about the target population. Such as in this example of drug users, they could be only referring those who do the same drugs as them, which would leave out those who do other drugs from the survey, leading to a misrepresentative sample.
+
+#Question 3
+
+Making sure the sample frame closely matches the target population is incredibly important in making sure that any sample you draw is representative of that target population. Having a sample frame that matches a target population reduces the under coverage of the target population, where members of the population from a specific demographic are left out. This leads to the sample being not representative and drawing inaccurate conclusions. It also leads to inaccurate SE's and confidence intervals, as it would violate the assumption that the sample is drawn from a accurate sample frame.
+
+#Question 4
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+source("first.R")
+library("maps")
+library("readr")
+gw_simulated_household_income <- read_csv("gw_simulated_household_income.csv")
+```
+
+a)  
+
+<!-- -->
+
+i.  
+
+```{r}
+#i
+s.gw.srswor <- select.srswor(gw_simulated_household_income, n=1000)
+nrow(s.gw.srswor)
+```
+
+ii. 
+
+```{r}
+s.gw.stsrs <- select.stsrs(gw_simulated_household_income, n=1000, stratumvar = "territorial_authority", allocation = "proportional", method = "SRSWOR")
+nrow(s.gw.stsrs)
+```
+
+iii. 
+
+```{r}
+set.seed(1)
+s.gw.1sc <- select.1sc(gw_simulated_household_income, n=120 ,clustervar = "MB2025_V1_")
+nrow(s.gw.1sc)
+```
+
+vi. 
+
+```{r}
+set.seed(1)
+s.gw.2sc <- select.2sc(gw_simulated_household_income, n=120, clustervar = "MB2025_V1_",cfraction = 0.20)
+nrow(s.gw.2sc)
+```
+
+v.  
+
+```{r}
+s.gw.s2sc <- select.st2sc(gw_simulated_household_income, n=120, clustervar = "MB2025_V1_", cfraction = 0.20, stratumvar = "territorial_authority", allocation = "proportional", nmin=2)
+nrow(s.gw.s2sc)
+```
+
+b.  
+
+```{r}
+#SRSWOR (i.)
+d.gw.srswor <- svydesign(id =~1, weights =~weight, data = s.gw.srswor, survey.lonely.psu = "remove")
+#Stratified SRSWOR (ii.)
+d.gw.stsrs <- svydesign(id=~1, weights=~weight, data = s.gw.stsrs, 
+                        strata =~territorial_authority, survey.lonely.psu = "remove")
+#1 stage cluster (iii.)
+d.gw.1sc <- svydesign(id=~MB2025_V1_, weights =~weight, data= s.gw.1sc, survey.lonely.psu = "remove")
+#2 stage cluster (iv.)
+d.gw.2sc <- svydesign(id=~MB2025_V1_ + address_id, weights = ~weight,
+                      data = s.gw.2sc, survey.lonely.psu = "remove")
+#Stratified 2 stage cluster (v.)
+d.gw.s2sc <- svydesign(id=~MB2025_V1_ + address_id, fpc =~bigN1+bigN2, 
+                       data = s.gw.s2sc, strata =~territorial_authority, 
+                       survey.lonely.psu = "remove")
+View(s.gw.s2sc)
+
+```
+
+c.  maps
+SRSWOR
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("SRSWOR (n=1000)")
+points(s.gw.srswor$Longitude,s.gw.srswor$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+Stratified SRSWOR
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("Stratified SRSWOR (n~1000)")
+points(s.gw.stsrs$Longitude,s.gw.stsrs$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+One stage Cluster
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("One Stage Cluster (Meshblocks = 120)")
+points(s.gw.1sc$Longitude,s.gw.1sc$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+2 stage cluster
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("2 Stage Cluster (Meshblocks = 120, 20%)")
+points(s.gw.2sc$Longitude,s.gw.2sc$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+Stratified 2 stage cluster
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("Stratified 2 Stage Cluster (Meshblocks = 120, 20%)")
+points(s.gw.s2sc$Longitude,s.gw.s2sc$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+d.  
+
+```{r}
+nrow(s.gw.srswor)
+nrow(s.gw.stsrs)
+nrow(s.gw.1sc)
+nrow(s.gw.2sc)
+nrow(s.gw.s2sc)
+```
+
+SRSWOR has 1000 units sampled as specified when taking the sample as n=1000, where it just takes 1000 random addresses in the data set. The 1SC sample has the most units sampled at 4980 because it samples 120 meshblocks in the data set. Each meshblock selected has around 41 addresses in each. 2SC does the same thing but has significantly less as it specifies to take only 20% of the units in each meshblock, which gives 1007 units sampled, which is around 1/5 of the 1SC sample size.
+
+e.  In the data set there are 246143 total units, so bigN = 246143. in the SRSWOR only 1000 units were sampled, so n = 1000. To get the weight of the SRSWOR we can use the formula $w_i=\frac{N}{n}$, where for out sample it is $w_i=\frac{246143}{1000}=246.143$
+
+The weight of the 1SC is calculated using the formula $w_{ij}=\frac{N}{n}$ where in this case N = the number of meshblocks in a population. So in this example it is the total number of meshblocks in the greater wellington region. and n = the number of meshblocks we sampled which was 120.
+
+The weight of the 2SC is calculated using the formula $w_{ij}=\frac{N}{n}*\frac{M_i}{m_i}$ where like the 1SC weight, the first part is just the same as before where N = number of meshblocks in a population and n = number of meshblocks sampled. $\frac{M_i}{m_i}$ is the second cluster weight, in this case M_i is the total number of addresses in meshblock_i and m_i is the number of selected at the second stage, which in this case is 0.20.
+
+f\.
+
+SRSWOR
+
+```{r}
+p.gw.srswor<-svytotal(~pineapple, design=d.gw.srswor, deff=TRUE)
+p.gw.srswor
+confint(p.gw.srswor)
+```
+
+Stratified SRSWOR
+
+```{r}
+p.gw.stsrs<-svytotal(~pineapple, design=d.gw.stsrs, deff=TRUE)
+p.gw.stsrs
+confint(p.gw.srswor)
+```
+
+1 stage cluster
+
+```{r}
+p.gw.1sc<-svytotal(~pineapple, design=d.gw.1sc, deff=TRUE)
+p.gw.1sc
+confint(p.gw.1sc)
+
+args(confint)
+```
+
+2 stage cluster
+
+```{r}
+p.gw.2sc <-svytotal(~pineapple, design=d.gw.2sc, deff=TRUE)
+p.gw.2sc
+confint(p.gw.2sc)
+```
+
+Stratified 2 stage cluster
+
+```{r}
+p.gw.s2sc <-svytotal(~pineapple, design=d.gw.s2sc, deff=TRUE, na.rm=TRUE)
+p.gw.s2sc
+confint(p.gw.s2sc)
+```

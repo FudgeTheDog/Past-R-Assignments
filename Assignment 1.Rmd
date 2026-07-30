@@ -1,0 +1,263 @@
+---
+title: "Assigment 1-300659703 Connor Piercy"
+output: pdf_document
+fontsize: 12pt
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Q1.
+
+Let $(X_1,\dots,X_n)$ be a random sample from the distribution of Bernoulli($p$).
+
+(a) Give an estimator of $p$.
+
+    $\frac{x_1+...+x_n}{n}=\bar{X}=\hat{p}$ Which is $\approx p$.
+
+(b) State the Central Limit Theorem.
+
+    As $(X_1,...,X_n)$ is a random sample, then $\bar{X} =\frac{x_1...+x_n}{n}\approx N(\mu,\frac{\sigma^2}{n})$ when n is large.
+
+(c) By Central Limit Theorem, what is the approximate distribution of the estimator in (a)?
+
+    as $\hat{p}=\bar{X}$ then $\bar{X}\approx N(p,\frac{p(1-p)}{n})$ So $\hat{p}\sim N(p,\frac{p(1-p)}{n})$
+
+(d) Run a simulation with R for $p=0.7$ and $n=100$ by doing the following:
+
+    (i) Draw a random sample of size $n=100$ from Bernoulli(0.7) for 2000 times, and record the 2000 sample means.
+
+    ```{r echo=TRUE}
+    simulationtime <- 2000
+    xbar1 <- rep(0, simulationtime)
+
+    for(i in 1:simulationtime){
+      q1sim1 <- rbinom(100, 1, 0.7)
+      xbar1[i] <- mean(q1sim1)
+    }
+
+
+    ```
+
+    (ii) Draw a histogram for the 2000 sample means, and calculate the mean and variance of the 2000 sample means. Compare these results with (c) and make comments.
+
+    ```{r echo=TRUE}
+    hist(xbar1)
+    q1xbar <- mean(xbar1)
+    q1xbar
+    q1s2 <- var(xbar1)
+    q1s2
+    ```
+
+    Looking at our histogram of our 2000 sample means, we can see that the shape is approximately normally distributed. This shows that what we approximated in c, that as n is larger, it approximates a normal distribution $N(\mu,\frac{\sigma^2}{n})$
+
+(e) Repeat (d) for $p=0.7$ and $n=900$.
+
+    ```{r echo=TRUE}
+    xbare <- rep(0, simulationtime)
+
+    for(i in 1:simulationtime){
+      q1sime <- rbinom(900, 1, 0.7)
+      xbare[i] <- mean(q1sime)
+    }
+
+
+    q1xbare <- mean(xbare)
+    q1xbare
+    qes2 <- var(xbare)
+    qes2
+    hist(xbare)
+    ```
+
+    Looking at our histogram of our 2000 sample means, we can see that the shape is approximately normally distributed. This shows that in c, that as n is large, it approximates a normal distribution.
+
+(f) Use the Central Limit Theorem to show that $$(\bar X-1.96\sqrt\frac{\bar X(1-\bar X)}{n},\bar X+1.96\sqrt\frac{\bar X(1-\bar X)}{n})$$ is an approximate $95\%$ confidence interval for $p$, where $$\bar X=\frac{X_1+\dots+X_n}{n}.$$
+
+    as the CLT states $\bar{X}\approx N(p,\frac{p(1-p)}{n})$ we can transform this into standard normal using the $Z=\frac{\bar{X}-\mu}{\sqrt{\sigma^2/n}}$ where we can then substitute in $Z=\frac{\bar{X}-p}{\sqrt{p(1-p)/n}}\sim N(0,1)$ as this is now normal we can get the known probability for $N(0,1)$ of $P(-1.96\le Z \le +1.96)$ which means we can have $P(-1.96\le \frac{\bar{X}-p}{\sqrt{p(1-p)/n}} \le +1.96)$ where we can then multiply through and rearrange to get $P(\bar{X}-1.96\sqrt{\frac{p(1-p)}{n}}\le p \le \bar{X}+1.96\sqrt{\frac{p(1-p)}{n}}\approx0.95$ and as p is unknown, we use the estimator $\bar{X}$ to replace it to get $(\bar{X}-1.96\sqrt{\frac{p(1-p)}{n}}\le p \le \bar{X}+1.96\sqrt{\frac{p(1-p)}{n}}\approx0.95.$ So $(\bar X-1.96\sqrt\frac{\bar X(1-\bar X)}{n},\bar X+1.96\sqrt\frac{\bar X(1-\bar X)}{n})$ is a 95% confidence interval for $p$
+
+(g) Run a simulation with R for $n=100$ and $p=0.7$ by doing the following: Draw a sample of size $n=100$ from Bernoulli($0.7$) for 2000 times to construct 2000 confidence intervals and calculate the coverage percentage, i.e., the percentage of the confidence intervals that cover $p=0.7$. Comment on the result.
+
+    ```{r echo=TRUE}
+    gsim <- rbinom(n = 2000, size = 100, prob = 0.7)
+    gxbar <- gsim / 100
+
+    lower <- gxbar-1.96*sqrt(gxbar*(1-gxbar)/100)
+    upper <- gxbar+1.96*sqrt(gxbar*(1-gxbar)/100)
+
+    cover <- (lower <= 0.7) & (upper >= 0.7)
+    coverage_percentage <- mean(cover)*100
+    coverage_percentage
+    ```
+
+putting our simulation through our r code, we can see that 95% of the 2000 confidence intervals from the 2000 sample means we generated cover p = 0.7, so the CLT confidence interval fits well.
+
+\newpage
+
+## Q2.
+
+Consider a population of Poisson ($\lambda$). The population mean is $\lambda$ and population variance is also $\lambda$. Let $(X_1,\dots,X_n)$ be a random sample of Poisson ($\lambda$).
+
+(a) In R, draw a random sample of size $n=100$ from Poisson ($\lambda=7$). Calculate the sample mean and sample variance. Which parameter(s) do they estimate?
+
+    ```{r}
+    simpois <- rpois(n = 100, lambda = 7)
+    xbarpois <- mean(simpois)
+    xbarpois
+    s2pois <- var(simpois)
+    s2pois
+    ```
+
+    Both $E(X)=Var(X)=\lambda$
+
+b\. By the Central Limit Theorem, what is the approximate distribution of $$\bar X_n=\frac{X_1+\dots+X_n}{n}?$$
+
+as poisson distribution is $X_i\sim Poisson(\lambda)$ and the $E(X)~and~Var(X)$ and both $=\lambda$ then $\bar{X_n}\approx N(\lambda,\frac{\lambda}{n})$ where this is true, it n is large, as stated by the CLT.
+
+(c) Do the following with R:
+
+    (i) Draw a random sample of size $n=100$ from Poisson ($\lambda=7$) for 2000 times, and record the 2000 sample means and sample variances.
+
+    ```{r echo=TRUE}
+    s2pois2 <- rep(0,2000)
+    xbarpois2 <- rep(0,2000)
+    for(i in 1:2000){
+    simpois2 <- rpois(n = 100, lambda = 7)
+    xbarpois2[i] <- mean(simpois2)
+    s2pois2[i] <- var(simpois2)
+    }
+    ```
+
+    (ii) For the 2000 sample means, plot a histogram, and calculate the mean and variance. Compare them with (b) and make comments. The histogram is approximately normally distributed, which shows the CLT is correct. The simulated mean is also close to 7, and the variance is close to 0.07 which shows that they are good estimations of $E(\bar{X})=7, Var(\bar{X})=\frac{7}{100}=0.07$
+
+    ```{r echo=TRUE}
+    hist(xbarpois2, breaks = 50)
+    pxbarmean <- mean(xbarpois2)
+    pxbarvar <- var(xbarpois2)
+    pxbarmean
+    pxbarvar
+    ```
+
+    (iii) For the 2000 sample variances, plot a histogram, and calculate the mean and variance. Comment on the results. The histogram is slightly less normally distributed. This is because the CLT applies to the sample mean not the sample variance. The simulated mean is however close to 7 but the variance is much larger at 1 compared to 0.07.
+
+    ```{r echo=TRUE}
+    hist(s2pois2, breaks = 50)
+    ps2mean <- mean(s2pois2)
+    ps2var <- var(s2pois2)
+    ps2mean
+    ps2var
+    ```
+
+(d) For an estimator $\hat\lambda$ of parameter $\lambda$, the mean square error (MSE) is defined as $E[(\hat\lambda-\lambda)^2]$. We say one estimator is better than another if it has smaller MSE.
+
+    (i) Can you give two different estimators of the parameter $\lambda$ in Poisson distribution? (Hint: Check the result in (a).) Yes we do have two estimators of the parameter $\lambda$ in the form of $\bar{X}~and~\sigma^2$
+
+    (ii) If the answer to (i) is yes, for $n=100$ and $p=7$, run a simulation with R to estimate the MSEs of the two estimators. Comment on the result.
+
+         The Equation for estimating MSE's is written $MSE(\hat{\lambda})=E[(\hat{\lambda}-\lambda)^2]$, when running this with our simulations in R we find that $\bar{X}<\sigma^2$, meaning that the sample mean is a better estimator of lambda than the sample variance.
+
+```{r echo=TRUE}
+mean_Q2 <- rep(1,2000)
+var_Q2 <- rep(1,2000)
+
+for(i in 1:2000){
+  Q2D <- rpois(n = 100, lambda = 7)
+  mean_Q2[i] <- mean(Q2D)
+  var_Q2[i] <- var(Q2D)
+}
+Q2mse_mean <- mean((mean_Q2 - 7)^2)
+Q2mse_var <- mean((var_Q2 - 7)^2)
+
+Q2mse_mean
+Q2mse_var
+```
+
+\newpage
+
+## Q3.
+
+Consider the linear model:
+
+$$Y_i=\beta_0+\beta_1X_i+\epsilon_i, \quad i=1,\dots,n,$$
+
+where $\epsilon_i$'s are independent random variables of $N(0,\sigma^2)$.
+
+(a) What are the least square estimators of $\beta_0$ and $\beta_1$?
+
+    The least square estimators for $\beta_0 ~and~\beta_1$ are $\hat{\beta_0}=\bar{Y}-\hat{\beta_1}\bar{X}$ and $\hat{\beta_1}=\frac{\sum_{i=1}^{n}(X_i-\bar{X})(Y_i-\bar{Y})}{\sum_{i=1}^{n}(X_i-\bar{X})^2}$
+
+(b) Write down the distribution of the estimator of $\beta_1$. Specify the parameters in the distribution.
+
+    $\hat{\beta_1}\sim N(\beta_1,\frac{\sigma^2}{\sum_{i=1}^{n}(X_i-\bar{X})^2}$ where the mean is equal to $\beta_1$ and the variance is equal to $\frac{\sigma^2}{\sum_{i=1}^{n}(X_i-\bar{X})^2}$
+
+(c) Run a simulation with R by doing the following:
+
+    (i) Draw a sample of size $n=20$ from a uniform distribution on $[-5,5]$, and denote them as $X_1,\dots,X_{20}$.
+
+    ```{r echo=TRUE}
+    set.seed(1)
+    n <- 20
+
+    x <- runif(n, -5, 5)
+    x
+    ```
+
+    (ii) Draw a sample of size $n=20$ from a normal distribution with mean $0$ and variance $25$, and denote them as $\epsilon_1,\dots,\epsilon_{20}$.
+
+    ```{r echo=TRUE}
+    epsilon <- rnorm(n, mean = 0, sd = 5)
+    epsilon
+    ```
+
+    (iii) Let $\beta_0=3$ and $\beta_1=-2$. Calculate $Y_i=\beta_0+\beta_1X_i+\epsilon_i$ for $i=1,\dots,20$.
+
+    ```{r echo=TRUE}
+    Beta0 <- 3
+    Beta1 <- -2
+
+    Y <- Beta0 + Beta1*x + epsilon 
+    Y
+    ```
+
+    (iv) Using (a), calculate estimates of $\beta_0$ and $\beta_1$.
+
+    ```{r echo=TRUE}
+    Xbar <- mean(x)
+    Ybar <- mean(Y)
+
+    hat_beta1 <- sum((x-Xbar)*(Y-Ybar)) / sum((x-Xbar)^2)
+    hat_beta1 #Beta1
+
+    hat_beta0 <- Ybar - hat_beta1*Xbar
+    hat_beta0 #Beta0
+    ```
+
+    (v) Calculate an estimate of $\sigma$.
+
+    ```{r echo=TRUE}
+    Y_hat <- hat_beta0 + hat_beta1*x
+    e <- (Y - Y_hat)
+
+    sigma <- sqrt(sum((e)^2)/(n-2))
+    sigma
+    ```
+
+    (vi) Using (b), calculate an estimate of the variance of the estimator of $\beta_1$
+
+    ```{r echo=TRUE}
+    sigmasquared <- sigma^2
+
+    var_Beta1 <- sigmasquared / sum((x-Xbar)^2)
+    var_Beta1
+
+    ```
+
+    (vii) Use the R command `lm` to run a linear regression, and compare the R output with results in (iv), (v), and (vi). Do they match?
+
+    ```{r echo=TRUE}
+    linear_model <-lm(Y ~ x)
+    summary(linear_model)
+
+    ```
+
+The R output from our linear model matches the estimators we calculated with both iv and vii's $\beta_0~and~\beta_1$ being 3.73 (2dp) and -2.80 (2dp) respectively. The residual standard error in the model is 4.61 which is matches to the SD we calculated in question C V of 4.61. lastly the variance of $\beta_1$ in question C Vi (0.1366606 matches the $\beta_1$ standard error seen in the model (0.3697) after square rooting it $\sqrt{0.1366606}=0.3697(4dp)$

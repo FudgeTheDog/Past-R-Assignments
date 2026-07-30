@@ -1,0 +1,400 @@
+---
+title: 'TRUE'
+author: "Connor"
+date: "2026-05-22"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#Question 1
+
+![](images/clipboard-3079222820.png){width="456"}
+
+a)  Target Population: A group of units we intend to draw conclusions about
+
+b)  Survey population: members of the population that are able to be surveyed
+
+c)  Sample frame: This is a list of all units or individuals in a survey population.
+
+d)  Scope: the set of units or individuals in the sample frame that are from the target population that you want to draw conclusions about - those not in this set are out of scope and not from the target population.
+
+e)  Coverage: Members of the target population that appear in the sample frame - those who aren't in the sample frame but in the target population are out of coverage.
+
+#Question 2
+
+a)  A screening sample is a sample taken when we want to sample a population that doesn't have a suitable frame, but members of that target population can be on a large sample frame. an example of this would be those who regularly go to the zoo. We would take a whole population data frame, and then ask question such as "Have you been to the zoo" to find eligible people of this target population of regular zoo goers.
+
+b)  Snowball sampling is where participants in a survey refer other members of there population/community. This is particularly useful for sampling hidden communities such as illegal ones, such as drug users where participants already in the survey ask other drug users to also participate in the survey There is a risk of selection bias in snowball sampling, as those referring others could only be referring those they know or in there own mini group within that target population. This could cause misleading results and conclusions being drawn about the target population. Such as in this example of drug users, they could be only referring those who do the same drugs as them, which would leave out those who do other drugs from the survey, leading to a misrepresentative sample.
+
+#Question 3
+
+Making sure the sample frame closely matches the target population is incredibly important in making sure that any sample you draw is representative of that target population. Having a sample frame that matches a target population reduces the under coverage of the target population, where members of the population from a specific demographic are left out. This leads to the sample being not representative and drawing inaccurate conclusions. It also leads to inaccurate SE's and confidence intervals, as it would violate the assumption that the sample is drawn from a accurate sample frame.
+
+#Question 4
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+source("first.R")
+library("maps")
+library("readr")
+gw_simulated_household_income <- read_csv("gw_simulated_household_income.csv")
+View(gw_simulated_household_income)
+```
+
+a)  
+
+<!-- -->
+
+i.  
+
+```{r}
+#i
+s.gw.srswor <- select.srswor(gw_simulated_household_income, n=1000)
+nrow(s.gw.srswor)
+```
+
+ii. 
+
+```{r}
+s.gw.stsrs <- select.stsrs(gw_simulated_household_income, n=1000, stratumvar = "territorial_authority", allocation = "proportional", method = "SRSWOR")
+nrow(s.gw.stsrs)
+```
+
+iii. 
+
+```{r}
+set.seed(1)
+s.gw.1sc <- select.1sc(gw_simulated_household_income, n=120 ,clustervar = "MB2025_V1_")
+nrow(s.gw.1sc)
+```
+
+vi. 
+
+```{r}
+set.seed(1)
+s.gw.2sc <- select.2sc(gw_simulated_household_income, n=120, clustervar = "MB2025_V1_",cfraction = 0.20)
+nrow(s.gw.2sc)
+```
+
+v.  
+
+```{r}
+s.gw.s2sc <- select.st2sc(gw_simulated_household_income, n=120, 
+                          clustervar = "MB2025_V1_", cfraction = 0.20, 
+                          stratumvar = "territorial_authority", 
+                          allocation = "proportional", nmin=2)
+nrow(s.gw.s2sc)
+```
+
+b.  
+
+```{r}
+#SRSWOR (i.)
+d.gw.srswor <- svydesign(id =~1, weights =~weight, data = s.gw.srswor, survey.lonely.psu = "remove")
+#Stratified SRSWOR (ii.)
+d.gw.stsrs <- svydesign(id=~1, weights=~weight, data = s.gw.stsrs, 
+                        strata =~territorial_authority, survey.lonely.psu = "remove")
+#1 stage cluster (iii.)
+d.gw.1sc <- svydesign(id=~MB2025_V1_, weights =~weight, data= s.gw.1sc, survey.lonely.psu = "remove")
+#2 stage cluster (iv.)
+d.gw.2sc <- svydesign(id=~MB2025_V1_ + address_id, weights = ~weight,
+                      data = s.gw.2sc, survey.lonely.psu = "remove")
+#Stratified 2 stage cluster (v.)
+d.gw.s2sc <- svydesign(id=~MB2025_V1_ + address_id, fpc =~bigN1+bigN2, 
+                       data = s.gw.s2sc, strata =~territorial_authority, 
+                       survey.lonely.psu = "remove")
+```
+
+c.  maps SRSWOR
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("SRSWOR (n=1000)")
+points(s.gw.srswor$Longitude,s.gw.srswor$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+Stratified SRSWOR
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("Stratified SRSWOR (n~1000)")
+points(s.gw.stsrs$Longitude,s.gw.stsrs$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+One stage Cluster
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("One Stage Cluster (Meshblocks = 120)")
+points(s.gw.1sc$Longitude,s.gw.1sc$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+2 stage cluster
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("2 Stage Cluster (Meshblocks = 120, 20%)")
+points(s.gw.2sc$Longitude,s.gw.2sc$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+Stratified 2 stage cluster
+
+```{r}
+map("nz",xlim=c(174.6,176.5),ylim=c(-41.8,-40.6))
+title("Stratified 2 Stage Cluster (Meshblocks = 120, 20%)")
+points(s.gw.s2sc$Longitude,s.gw.s2sc$Latitude , cex=0.7)
+box(); axis(1); axis(2)
+```
+
+d.  
+
+```{r}
+nrow(s.gw.srswor)
+nrow(s.gw.stsrs)
+nrow(s.gw.1sc)
+nrow(s.gw.2sc)
+nrow(s.gw.s2sc)
+```
+
+SRSWOR has 1000 units sampled as specified when taking the sample as n=1000, where it just takes 1000 random addresses in the data set. The 1SC sample has the most units sampled at 4980 because it samples 120 meshblocks in the data set. Each meshblock selected has around 41 addresses in each. 2SC does the same thing but has significantly less as it specifies to take only 20% of the units in each meshblock, which gives 1007 units sampled, which is around 1/5 of the 1SC sample size.
+
+e.  In the data set there are 246143 total units, so bigN = 246143. in the SRSWOR only 1000 units were sampled, so n = 1000. To get the weight of the SRSWOR we can use the formula $w_i=\frac{N}{n}$, where for out sample it is $w_i=\frac{246143}{1000}=246.143$
+
+The weight of the 1SC is calculated using the formula $w_{ij}=\frac{N}{n}$ where in this case N = the number of meshblocks in a population. So in this example it is the total number of meshblocks in the greater wellington region. and n = the number of meshblocks we sampled which was 120.
+
+The weight of the 2SC is calculated using the formula $w_{ij}=\frac{N}{n}*\frac{M_i}{m_i}$ where like the 1SC weight, the first part is just the same as before where N = number of meshblocks in a population and n = number of meshblocks sampled. $\frac{M_i}{m_i}$ is the second cluster weight, in this case M_i is the total number of addresses in meshblock_i and m_i is the number of selected at the second stage, which in this case is 0.20.
+
+f\.
+
+SRSWOR
+
+```{r}
+p.gw.srswor<-svytotal(~pineapple, design=d.gw.srswor, deff=TRUE)
+p.gw.srswor
+confint(p.gw.srswor)
+nrow(s.gw.srswor)
+```
+
+This design has a sample size of 999 addresses, with a estimated total amount of individuals who like pineapple on pizza = 535115, with a CI(514502.3, 555727.5). The DEff = 0.7777, which suggests the design is as efficient as a baseline SRSWOR, which we would expect being this is a SRSWOR design.
+
+Stratified SRSWOR
+
+```{r}
+p.gw.stsrs<-svytotal(~pineapple, design=d.gw.stsrs, deff=TRUE)
+p.gw.stsrs
+confint(p.gw.stsrs)
+nrow(s.gw.stsrs)
+```
+
+This design has a sample size of 999 addresses, with a estimated total amount of individuals who like pineapple on pizza = 520468, with a CI(503990.8, 536946). The DEff = 0.7777, which suggests the design is more efficient then a SRSWOR.
+
+1 stage cluster
+
+```{r}
+p.gw.1sc<-svytotal(~pineapple, design=d.gw.1sc, deff=TRUE)
+p.gw.1sc
+confint(p.gw.1sc)
+nrow(s.gw.1sc)
+```
+
+This design has a sample size of 4980 addresses, in 120 meshblocks, with a estimated total amount of individuals who like pineapple on pizza = 500089, with a CI(439755.7, 560422.3). However, the DEff = 47.594, which suggests the design is terriblely inefficient compared to a SRSWOR.
+
+2 stage cluster
+
+```{r}
+p.gw.2sc <-svytotal(~pineapple, design=d.gw.2sc, deff=TRUE)
+p.gw.2sc
+confint(p.gw.2sc)
+nrow(s.gw.2sc)
+```
+
+This design has a sample size of 1000 addresses, in 120 meshblocks, with a estimated total amount of individuals who like pineapple on pizza = 506630, with a CI(441641,571618.7). However, the DEff = 10.267, which suggests the design is very inefficient compared to a SRSWOR.
+
+Stratified 2 stage cluster
+
+```{r}
+p.gw.s2sc <-svytotal(~pineapple, design=d.gw.s2sc, deff=TRUE, na.rm=TRUE)
+p.gw.s2sc
+confint(p.gw.s2sc)
+nrow(s.gw.s2sc)
+```
+
+This design has a sample size of 990 addresses, in 120 meshblocks, with a estimated total amount of individuals who like pineapple on pizza = 530475, with a CI(471719.2,589230). However, the DEff = 8.216, which suggests the design is very inefficient compared to a SRSWOR.
+
+g.  HHIncome SRSWOR
+
+```{r}
+i.gw.srswor <- svymean(~HHIncomeValue, design = d.gw.srswor, deff=TRUE)
+i.gw.srswor
+confint(i.gw.srswor)
+nrow(s.gw.srswor)
+```
+
+The sample size is 1000 addresses, with an estimated mean house hold income of $\$148555$ and a CI($\$143436.5,\$153673.5$). This design has a DEff = 1.0041 which shows no cluster and is as efficient as the baseline SRSWOR.
+
+Stratified SRSWOR
+
+```{r}
+i.gw.stsrs<-svymean(~HHIncomeValue, design=d.gw.stsrs, deff=TRUE)
+i.gw.stsrs
+confint(i.gw.stsrs)
+nrow(s.gw.stsrs)
+```
+
+The sample size is 999 addresses, with a estimated mean house hold income of $\$14477.5$, with a CI($\$139762.4, \$149792.6$). This design has a DEff of 0.9698 which suggests its more efficient than a SRSWOR sample
+
+1 stage cluster
+
+```{r}
+i.gw.1sc<-svymean(~HHIncomeValue, design=d.gw.1sc, deff=TRUE)
+i.gw.1sc
+confint(i.gw.1sc)
+nrow(s.gw.1sc)
+```
+
+Sample size = 1007 addresses, Meshblocks = 120. Estimated mean House hold income of $\$144882.9$, which has a approximate CI of CI($\$141244.9$, $\$149412.7$). This design has a DEff = 2.528, which suggests its much less efficient than a SRSWOR sample
+
+2 stage cluster
+
+```{r}
+i.gw.2sc <-svymean(~HHIncomeValue, design=d.gw.2sc, deff=TRUE)
+i.gw.2sc
+confint(i.gw.2sc)
+nrow(s.gw.2sc)
+```
+
+Sample size = 1007 addresses, Meshblocks = 120. Estimated mean House hold income of $\$144024.3$, which has a approximate CI of CI($\$138636$, $\$149412.7$). This design has a DEff = 1.1086. This suggests it is less efficient than a SRSWOR sample
+
+Stratified 2 stage cluster
+
+```{r}
+i.gw.s2sc <-svymean(~HHIncomeValue, design=d.gw.s2sc, deff=TRUE, na.rm=TRUE)
+i.gw.s2sc
+confint(i.gw.s2sc)
+nrow(s.gw.s2sc)
+```
+
+Sample size = 990 addresses, Meshblocks = 120. Estimated mean House hold income of $\$149367$, this has a approximate CI of CI($\$143241$, $\$155493.2$). This design has a DEff = 1.4003 which suggests its less efficient than a SRSWOR sample
+
+h.  The Stratified SRSWOR was the best design in both pizza and House hold income estimates, with DEff \< 1, indicating they were more efficient then a standard SRSWOR design. The one stage cluster sample design was the worst in both estimates, with DEff = 2.528 in the house hold hncome example, and having a very bad DEff of 47.594 in the Pizza example. Both stratified and not stratified 2 stage cluster designs had DEffs slightly above 1 in the house hold income example with DEff = 1.4003 and 1.1086 respectively. These designs were much worse in the Pizza example however, with a DEff of 8.216 and 10.267 respectively. This shows that these two designs were more efficient in the house hold income sampling then the pizza sampling, compared to a SRSWOR. Our SRSWOR design had a DEff of 1.0041 in both pizza and house hold income scenarios, showing it is just as efficient as a baseline SRSWOR as expected.
+
+#Question 5 
+
+a)
+
+
+b)  
+
+```{r}
+set.seed(2)
+ess <- read.csv("~/VIC UNI/ESS10SCe03_2.csv", header=TRUE)
+View(ess)
+nrow(ess)
+```
+
+The sample size is 22074
+
+c)  
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+country.codes <- data.frame(cntry=c("AT","CY","DE","ES","IL",
+                                    "LV","PL","RS","SE"),
+                            country=c("Austria","Cyprus","Germany","Spain",
+                                      "Israel","Latvia","Poland","Serbia", 
+                                      "Sweden"))
+ess$country <- factor(ess$cntry, levels=country.codes$cntry)
+levels(ess$country) <- country.codes$country
+ess$netustm <- case_when(ess$netustm==6666 ~ NA,
+                         ess$netustm==9999 ~ NA,
+                         .default=ess$netustm)
+ess$gndr <- case_when(ess$gndr==9 ~ NA,
+                      .default=ess$gndr)
+ess$gndr <- factor(ess$gndr)
+levels(ess$gndr) <- c("Male","Female")
+
+```
+
+trstplt is the variable for on a scale from 1 to 10 how much do you trust politicians
+
+```{r}
+ess$trstplt <- case_when(ess$trstplt==99 ~ NA,
+                         .default=ess$trstplt)
+ess$trstplt <- factor(ess$trstplt)
+levels(ess$trstplt)
+```
+
+agegroup variable
+
+```{r}
+ess$agegroup <- case_when(ess$agegroup==99 ~ NA,
+                          .default=ess$agegroup)
+agegroup_codes <- data.frame(ageband = c("15-24","25-34","35-44","45-54","55-64","65-74",
+                                         "75+"),
+                             agegroup = c("1","2","3","4","5","6","7"))
+ess$ageband <- factor(ess$agegroup, levels = agegroup_codes$agegroup)
+levels(ess$ageband) <- agegroup_codes$ageband
+View(ess)
+levels(ess$ageband)
+```
+
+d.  
+```{r}
+d.ess.stcd <- svydesign(data = ess, id=~psu,
+                        strata =~stratum,
+                        weights =~anweight,
+                        nest=TRUE)
+```
+e. 
+```{r}
+svyhist(~netustm, design = d.ess.stcd,
+        main = "Daily Internet Usage of\nEuropean Social Survey Respondents",
+        xlab = "Minutes per Day",
+        ylab = "Frequency",
+        prob = FALSE)
+```
+The distribution of daily internet usage is very skewed to the right, showing the
+majority of respondents spend a small number of minutes per day on the internet. There is a long right tail indicating a small number of respondents spend a large number of minutes per day on the internet.
+
+f. 
+```{r}
+svyboxplot(netustm~country, design = d.ess.stcd,
+           main = "Daily Internet Usage by Country",
+           xlab = "Country",
+           ylab = "Minutes per Day",
+           las = 2)
+mtext("Country", side = 1, line = 6)
+```
+g. 
+```{r echo=FALSE}
+lm.ess <- svyglm(netustm~ country + ageband+ gndr, design = d.ess.stcd)
+summary(lm.ess)
+```
+h.
+Output from the regression model shows, the intercept is the mean internet use of Austrians, who are 15-24 years of age, and are male, is 373.511 minutes on a typical day, which is highly significant. There is then a significant difference between the intercept and the countries Cyprus, Spain, israel, Latvia, Poland, and Sweden in terms of how much time is spent on the internet in a typical day ranging from 21.201 to 103.915 more, when gender and ageband are held constant. Countries serbia and Germany are both insignificant, showing there mean daily internet usage is not significantly different to austria, while gender and ageband are held constant.
+Output then shows that agebands 35-44, 45-54, 55-64, 65-74, and 75+ are all very significant, where each show a negative coefficient, when country and gender are held constant. This shows that as the ageband increases (e.g. from 35-44 = -81.675 to 45-54 = -113.388) the mean daily internet use decreases, or the difference between the intercept and each subsequent ageband increases negatively. This shows that as respondents got older, there typical average daily internet usage decreases. There was not a significant difference between the intercept and the 25-34 ageband, showing that when gender and country are held constant, there is not difference between 15-24 year olds and 25-34 year olds internet usage.
+Lastly, There was significant negative coefficent of female compared to male when agebands and country are held, which shows that when female, the average typical daily use of the internet is 11.348 minutes less than males.
+
+
+i.
+
+```{r}
+bp_ess <- barplot(svymean(~trstplt, design = d.ess.stcd, na.rm = TRUE),
+                  main = "Trust in Politicians",
+                  xlab = "Score (0 = No trust, 10 = Complete trust",
+                  ylab = "Proportion of Responses",
+                  names.arg = 0:10)
+```
+The graph shows that the overwhelming proportion of respondents have No trust in
+politicians with around 0.26 of the responses. There is quite even proportion after that from 1 to 5 with after that less and less proportion of respondents have higher trust in politicians, with very little having complete trust. This shows that the majority of respondents do not have high trust in politicians.
+
+
+
+
+
+

@@ -1,0 +1,381 @@
+---
+title: "Assignment 2 STAT391"
+author: "Connor Piery, 300659703"
+
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+(1) Given A = (1,4,2,5,3,-1) and B = (-3,0,7,2,4,-1) calculate
+
+<!-- -->
+
+(a) $A+B^T$
+
+```{r echo=TRUE}
+A1 <- matrix(c(1,4,2,5,3,-1), ncol = 3, nrow = 2)
+B1 <- matrix(c(-3,0,7,2,4,-1), ncol = 2, nrow = 3)
+print(A1)
+print(B1)
+TA1 <- t(A1)
+TB1 <- t(B1)
+print(TA1)
+print(TB1)
+
+A1 + TB1
+```
+
+(b) $B - 2A^T$
+
+```{r echo=TRUE}
+TA12 <- 2*TA1
+print(TA12)
+
+B1 - TA12
+```
+
+(2) Let A = (3,-1,1,2), B = (1,2,4,7,0,-1), C = (-2,4,0,1,-1,3).
+
+Evaluate the following products
+
+(a) $AB$
+
+```{r echo=TRUE}
+A2 <- matrix(c(3,-1,1,2), ncol = 2, nrow = 2)
+B2 <- matrix(c(1,2,4,7,0,-1), ncol = 3, nrow = 2)
+
+print(A2%*%B2)
+```
+
+(b) $A^2$
+
+```{r echo=TRUE}
+print(A2%*%A2)
+```
+
+(c) $BC$
+
+```{r echo=TRUE}
+C2 <- matrix(c(-2,4,0,1,-1,3), ncol = 2, nrow = 3)
+print(C2)
+print(B2)
+print(B2%*%C2)
+```
+
+(d) $CA$
+
+```{r echo=TRUE}
+print(C2%*%A2)
+```
+
+(e) $AA^T$
+
+```{r echo=TRUE}
+print(A2%*%t(A2))
+```
+
+(f) $BCA$
+
+```{r}
+print(B2%*%C2%*%A2)
+```
+
+(g) $ABC$
+
+```{r}
+print(A2%*%B2%*%C2)
+```
+
+(h) $B^TAC^T$
+
+```{r}
+print(t(B2)%*%A2%*%t(C2))
+```
+
+(3) Find the inverse of the following following matrices
+
+<!-- -->
+
+(a) 
+
+```{r echo=TRUE}
+A3 <- matrix(c(-3,6,3,5,10,0,2,2,9,1,-1,3,4,0,1,1), ncol = 4, nrow = 4)
+print(A3)
+InvA3 <- solve(A3)
+print(InvA3)
+print(round(A3 %*% InvA3, digits = 1))
+```
+
+(b) 
+
+```{r echo=TRUE}
+B3 <- matrix(c(-6,5,7,6,3,2,1,3,5,-2,0,6,4,5,-1,3,-1,-2,5,3,9,4,3,1,4), ncol = 5, nrow = 5)
+print(B3)
+InvB3 <- solve(B3)
+print(InvB3)
+print(round(B3 %*% InvB3), digits = 1)
+```
+
+4.  Matrices can be used to perform linear transformations of objects. For example, in 2-dimensional space, reflection in the x-axis (the line y = 0) is brought about by premultiplying with the matrix $T_x$ = (-1,0,0,1). Consider the unit with vertices at (x,y) = (0,0), (0,1), (1,0), and (1,1). The unit square can be represented as the matrix $U = (0,0,0,1,1,0,1,1)$.
+
+<!-- -->
+
+(a) Using the matrices $T_x$ and $T_y$ as necessary, give the coordinates of the vertices of U reflected in the y-axis.
+
+```{r echo=TRUE}
+Tx <- matrix(c(1,0,0,-1),nrow = 2, ncol = 2)
+Ty <- matrix(c(-1,0,0,1),nrow = 2, ncol = 2)
+U <- matrix(c(0,0,0,1,1,0,1,1),nrow = 2, ncol = 4,)
+U
+
+print(Ty%*%U)
+print("So the coordinates of U reflected in the y-axis is (0,0), (0,1), (-1,0),(-1,1)")
+```
+
+(b) 
+
+<!-- -->
+
+i)  
+
+```{r echo=TRUE}
+U[1, ] <- U[1, ]+7
+U2 <- U
+print(U2)
+```
+
+ii) 
+
+```{r echo=TRUE}
+print(Ty%*%U2)
+print(Tx%*%U2)
+print(Ty%*%Tx%*%U2)
+print("So now the coordinates of U2 are just the 180 degree flip where they reflect U2 but in the negative. e.g. (7,0) to (-7,0), (8,1) to (-8,-1) etc")
+```
+
+5.  Solve (for x) the following systems of equations. note that some of the systems may not have a unique solution: if so, you should state that (with evidence).
+
+    In all cases, in addition to giving the solution, give the determinant of the coefficient matrix; that is, give det(A), where A is the matrix in the equation Ax = b.
+
+(a). (I did (a) for 1 and an half hours the night before the week 5 tutorial where you said you want us to do it with R, luckily it seems to be solvable :) )
+
+![](images/clipboard-2653137615.png){width="128"}
+
+We first add equation 1 to both equation 2 and then equation 3 to remove the $x_2$. $(x_1-x_2+3x_3)+(2x_1+x_2+x_3)=3+7$ gives us equation 4 $3x_1+4x_3=10$.
+
+Then multiplying equations 1 and 3 together $(x_1-x_2+3x_3)+(-3x_1+x_2+4x_3)=3+0$ gives us equation 5$-2x_1+7x_3=3$.
+
+We can then multiply Equation 4 by 2 and equation 5 by 3 and adding together to get rid of $x_1$. $(6x_1+8x_3)+(-6x_1+21x_3)=20+9$ which is then $29x_3=29, x_3=\frac{29}{29},x_3=1$.
+
+We can then substitute this back into equation 4 $3x_1+4(1)=10,~3x_1=6,~x_1=2$
+
+Then plug both into equation 2 for $2(2)+x_2+(1)=3,~5+x_2=7,~x_2=2$. So $x_1=2,x_2=2,x_3=1$.
+
+We can then test this using the the determinant of the coefficient matrix. we use equations 4 and 5 (as they are already ready for a 2x2 matrix) to get $Ax=b,\begin{pmatrix} 3 & 4 \\ -2 & 7 \end{pmatrix}\begin{pmatrix} x_1 \\ x_3 \end{pmatrix}=\begin{pmatrix} 10 \\ 3\end{pmatrix}$. So the matrix A = $\begin{pmatrix} 3 & 4 \\ -2 & 7 \end{pmatrix}$ where $det(A)=ad-bc$. So det(A) = $3*7-4*(-2)=21+8=29$. So as $det(A)\neq0$ indicating the system does have a solution.
+
+(b) 
+
+![](images/clipboard-3320732722.png){width="191"}
+
+```{r echo=TRUE}
+A5b <- matrix(c(2,-3,1,1,1,-1,1,4,3),nrow = 3, ncol = 3)
+B5b <- matrix(c(-1,-7,-7),nrow = 3)
+A5b
+B5b
+round(solve(A5b,B5b), digits = 1)
+```
+
+so x1 = 0, x2 = 1, x3 = -2. We can check by subsituting into equation 1. 2*(0)+1*(1)+1*(-2) = 1-2 = -1. Equation 2. -3*(0)+1*(1)+4*(-2) = 1-8 = -7. and equation 3. 1*(0)-1*(1)+3\*(-2) = -1-6 = -7.
+
+```{r echo=TRUE}
+det(A5b)
+```
+
+the determinant of A5b is 29, which is the same as (a) as they both have the same values in there respective matrix. As det(A) is not equal to 0, it is solvable.
+
+(c) 
+
+![](images/clipboard-2612989047.png){width="154"}
+
+```{r echo=TRUE}
+A5c <- matrix(c(4,2,1,-3,1,2,1,-4,-2),nrow = 3, ncol = 3)
+B5c <- matrix(c(11,-1,1),nrow = 3)
+A5c
+B5c
+round(solve(A5c,B5c), digits = 1)
+```
+
+so x1 = 3, x2 = 1, x3 = 2. We can check by substituting into equation 1. 4(3)-3(1)+1(2) = 12 - 3 + 2 = 11. Equation 2. 2(3)+1(1)-4(2) = 6+1-8 = -1. and equation 3. 1(3)+2(1)-2\*(2) = 3+2-4 = 1.
+
+```{r echo=TRUE}
+det(A5c)
+```
+
+the determinant of A5c is 27. As det(A5c) is not equal to 0, it is solvable.
+
+(d) 
+
+![](images/clipboard-1705266957.png){width="162"}
+
+```{r echo=TRUE}
+A5d <- matrix(c(1,5,1,5,1,2,3,-1,1),nrow = 3, ncol = 3)
+B5d <- matrix(c(1,2,3),nrow = 3)
+A5d
+B5d
+print("round(solve(A5d,B5d), digits = 1), Error in solve.default(A5d, B5d) : system is computationally singular: reciprocal condition number = 6.93889e-18")
+```
+
+We cannot solve for this system of equation. To be sure we will get the determinant of A5d.
+
+```{r echo=TRUE}
+round(det(A5d),digit = 1)
+```
+
+As det(A5d) = 0, this system of equation is not solvable.
+
+6.  Let x and y be arbitrary numbers
+
+    (a) Find an expression for the inverse of $\begin{pmatrix} x & -y \\ y & x \end{pmatrix}$.$A^{-1}=\frac{1}{ad-bc}=\frac{1}{(x)(x)-(-y)(y)}= \frac{1}{x^2+y^2}$. The in verse of this matrix is then $\begin{pmatrix} x & y \\ -y & x \end{pmatrix}$ where x and x swap and -y and y swap. this gives $A^{-1}=\frac{1}{x^2+y^2}\begin{pmatrix} x & y \\ -y & x \end{pmatrix}$ which gives the expression $\begin{pmatrix} \frac{x}{x^2+y^2} & \frac{y}{x^2+y^2} \\ \frac{-y}{x^2+y^2} & \frac{x}{x^2+y^2} \end{pmatrix}$
+
+<!-- -->
+
+(b) Explain why the matrix $\begin{pmatrix} x^2 & x \\ {xy} & y \end{pmatrix}$ does not have an inverse. Include in your explanation some brief discussion of the concept of linear independence. This matrix does not have an inverse as it is linearly independent, meaning that the matrix column vectors, no one vector can have a linear combination of the other, where column 1 = column 2 = 0. We can see this by calculating the determinant $\begin{pmatrix} x^2 & x \\ {xy} & y \end{pmatrix},~ad-bc=(x^2)(y)-(x)(xy)=x^2y-x^2y=0$. there for this matrix is linearly independent and does not have an inverse.
+
+<!-- -->
+
+7.  Use **R** to find the eigenvalues, $\lambda_i,i=1,...,n$ and eigenvectors, $e_i$, for the following n x n matrices A. In all cases, demonstrate numerically that \|**A**\|= $\prod^n_{i=1}\lambda_i$.
+
+    (a) 
+
+    ```{r echo=TRUE}
+    A7a <- matrix(c(4,2,1,3),nrow = 2, ncol = 2)
+    A7a
+    yA7a<-eigen(A7a)
+    yA7a
+    A7a_Values <- yA7a$values
+    product_A7a <- prod(A7a_Values)
+    product_A7a
+    det(A7a)
+
+
+    ```
+
+As the determinant \|A\| = 10, and the product of the eigenvalues $\prod^n_{i=1}\lambda_i=5*2=10$, then \|**A**\|= $\prod^n_{i=1}\lambda_i$.
+
+(b) 
+
+```{r echo=TRUE}
+A7b <- matrix(c(4,3,1,2),nrow = 2, ncol = 2)
+A7b
+yA7b <- eigen(A7b)
+yA7b
+A7b_values <- yA7b$values
+product_A7b <- prod(A7b_values)
+product_A7b
+det(A7b)
+```
+
+As the determinant \|A\| = 5, and the product of the eigenvalues $\prod^n_{i=1}\lambda_i=5*1=5$, then \|**A**\|= $\prod^n_{i=1}\lambda_i$.
+
+(c) 
+
+```{r echo=TRUE}
+A7c <- matrix(c(1,-1,3,2,1,2,0,1,-2),nrow = 3, ncol = 3)
+A7c
+yA7c <- eigen(A7c)
+yA7c
+A7c_values <- yA7c$values
+product_A7c <- prod(A7c_values)
+product_A7c
+det(A7c)
+```
+
+As the determinant \|A\| = -2, and the product of the eigenvalues $\prod^n_{i=1}\lambda_i=-2+0i=-2$, then \|**A**\|= $\prod^n_{i=1}\lambda_i$.
+
+(d) 
+
+```{r echo=TRUE}
+A7d <- matrix(c(-2,0,3,6,3,-3,2,4,5),nrow = 3, ncol = 3)
+A7d
+yA7d <- eigen(A7d)
+yA7d
+A7d_values <- yA7d$values
+product_A7d <- prod(A7d_values)
+product_A7d
+det(A7d)
+```
+
+The determinant (2.664535e-15) and the product of the eigenvalues (1.110223e-15) are both extremely close to zero, meaning we can treat both as 0 and is so very slightly small due to machine precision.
+
+Out of the four matrices, C is not the largest as it is the only matrix with a first eigenvalue of 2, while the others are all 5. However, 1 (or from question (a)) would be the largest. This is because its second eigenvalue is 2, meaning that it stretches out in a direction more then (b) and (d) as they are only 2. This means the matrix 1 holds the most information. This means that the matrix in question (a) is largest as it has the most influence when multiplying a vector.
+
+8.  To compare probiotic bacterial growth in four different media - labelled 1,2,3,4 - four samples were grown in each medium. Two of the 16 samples became contaminated later and had to be discarded. The area of bacterial growth in each sample was measured after 10 days, by counting the number of grid squares covered. Results are in the table below. Treating the growth media as treatments, use R and the lm() command to fit two one-way ANOVAs, as follows
+
+    (a).
+
+    i\. use a design matrix which estimates as model coefficients the average growth in the four different media. Model 1 shows the averages of each of the 4 media types
+
+```{r echo=TRUE}
+Y <- c(8,14,9,12,7,9,5,6,4,7,8,4,7,5)
+
+X <- factor(c(
+  rep(1,4),
+  rep(2,3),
+  rep(3,4),
+  rep(4,3)
+))
+#Design matrix 1
+Xi <- model.matrix(~X-1)
+#-1 included to remove the intercept column of only 1's
+Xi
+#matrix 
+XtXi <- t(Xi)%*%Xi
+XtXi
+#Hat matrix
+Hi <- Xi %*% solve(XtXi) %*% t(Xi)
+round(Hi,2)
+#model 1
+model1 <- lm(Y~Xi-1)
+#-1 is to remove the first column or media 1 so it can be the refernce level
+model1
+```
+
+ii\. use a design matrix which estimates as model coefficients the average growth in medium 1 and the three average differences from that medium 1 average. model 2 shows the average for media 1 and then the difference between it and each of the other 3 media types average.
+
+```{r echo=TRUE}
+#Design Matrix 2
+Xii <- model.matrix(~X)
+Xii
+#XtX matrix
+XtXii <- t(Xii)%*%Xii
+XtXii
+#Hat Matrix
+Hii <- Xii %*% solve(XtXii) %*% t(Xii)
+round(Hii,2)
+#model 2
+model2 <- lm(Y~Xii)
+model2
+```
+
+The design matrix in both are different. The first design matrix has only 1's in columns representing the values that are in each media type row, while in the second design matrix this is the same for Media 2,3, and 4, but column 1 for media 1 has been replaced with a column full of 1s for the intercept. The $X^TX$ matrix is also different with the first having 4,3,4,3 on the diagonal representing how many values are in each media type, while the second has 14 in the top left representing the total values, with 3,4,3 on the diagonal representing the number of values in each media type, as well as 3,4,3 representing the number of values that are in a given media type and the intercept (e.g. media 2 has 3 values that are in media 2 and represented in the intercept). Lastly, both the Hat matrices are 14 x 14, representing n x n, matrices that have 0.25, 0.33, 0.25, 0.33, down the diaginal in 4 x 4 boxes representing the amount of values across the 4 x 4 and 3 x 3 (depending on how many values are in each) (e.g. in column 4, row 4, its 0.25,0.25,0.25,0.25 as there is 1 value in the 4th slot of media type 1, which is split in 4ths across the 4 rows in the hat matrix).
+
+b\. What is the overall average growth of the bacteria? The overall growth of the bacteria is 7.5
+
+```{r echo=TRUE}
+y_hat <- Hii%*%Y
+y_hat
+mean(y_hat)
+```
+
+c\. Are there statistically significant differences between the areas covered in the four media? If so, which medium seems to promote growth the best?
+
+```{r echo=TRUE}
+ANOVA <- anova(lm(Y ~ X))
+ANOVA
+tapply(Y, X, mean)
+```
+
+There is significant (P = 0.02567) \< 0.05 effect of medium type on bacterial growth. We can see using tapply that medium 1 has the highest average bacterial growth, so it seems to be the best medium to promote growth of bacteria.

@@ -1,0 +1,153 @@
+---
+title: "Assignment 3"
+date: ""
+output: pdf_document
+header-includes:
+- \usepackage{multirow}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r global_options, include=FALSE}
+library(knitr)
+options(encoding = "UTF-8")
+opts_chunk$set(fig.width = 10, fig.height = 5, echo = TRUE, warning = FALSE, message = FALSE, dpi=300)
+```
+
+1.  In the following studies, identify whether the study is a one-way completely randomised design (CRD), a randomized block design or a nested design. For a one-way CRD, identify the treatment factor and the number of levels. For a randomized block design, identify the block factor and the treatment factor. For a nested design, identify the main factor and the nested factor. For each factor identified, state whether it should be fitted as a fixed or random effect, explaining your answer.
+
+    a.  Robotics researchers investigated whether robots could be trained to behave like ants in an ant colony (\emph{Nature, 2000}). Robots were trained by three different trainers and robots from each trainer were randomly assigned to `colonies` (groups) of 3,6,9 or 12 robots. The robots were assigned the task of foraging for \`food' and to recruit another robot when they identified a resource-rich area. One goal of the experiment was to compare the mean energy expended (per robot) across the four different colony sizes.
+
+        This is a Randomized Block Design as we randomize the Robots into 4 different colonies of either 3, 6, 9, or 12 robots. Our Blocks are the trainers at 3 levels which is random as its 3 trainers from a population of trainers. Our Treatments are colonies at 4 levels (3, 6, 9, or 12) which is fixed as these are specific sizes of colonies.
+
+    b.  In a study to determine genetic diversity of a tree species, a forest geneticist collects four seeds from each of five superior trees in each of three forests. The seeds are germinated in a greenhouse and the seedlings are measured for height growth.
+
+        This is a Nested Design as we are looking at the seeds of trees within forests. The main factor is the forests at 3 levels which is a random effect as its a sample of 3 forests from a larger population. The nested factor is the superior trees nested within each forest as 5 levels, and is a fixed effect as geneticists sampled seeds from all 5 trees found in the forests.
+
+    c.  An experiment is to be conducted to compare the effectiveness of four class instruction methods for teachers of English as a first language. A random sample of 36 teachers is selected and each teacher is randomly allocated to use one of the four instruction methods.
+
+        This is a one-way randomized design (CRD) as the 36 teachers are randomly assigned one of the treatments. The Treatment factor is the class instruction methods at 4 levels randomly assigned across 36 teachers.
+
+    <!-- -->
+
+2.  In a training course for engineers, the trainees were given an assignment to go into a manufacturing company to design and analyse an experiment. One engineer designed an experiment to compare the strain of glass cathode supports across all of the five production machines in the plant. Each machine has components called heads that produce the glass. The engineer randomly selected four heads from each machine, and took four samples of glass from each. The data is in the file \texttt{nestglass.csv}.
+
+    a\. Identify the factors and the number of levels of each factor, indicating any nesting present.
+
+    The main factor is production machines at 5 levels, and is a fixed effect as it is a sample of all 5 production machines in the plant. The nested factor is the heads that produce the glass at 4 levels, and is a random effect as it's a random sample of 4 heads from each machine. 4 glass samples were taken from each head (n = 4).
+
+    b\. Write down the model equation, constraints, and assumptions that would apply in this case.
+
+    $Y_{ijk}=\mu+\alpha_i+\beta_{j(i)}+\epsilon_{k(ij)}$
+
+    constraint $\sum_{i=1}^5\alpha_i=0$
+
+    assumptions $\beta_{j(i)}\sim~iid~N(0,\sigma^2_B)$ and $\epsilon_{k(ij)}\sim~iid~N(0,\sigma^2)$
+
+    $i = 1,2,3,4,5 (a = 5), j = 1,2,3,4 (b=4), k =1,2,3,4(n=4)$
+
+    c\. Use the `lme` function to carry out an ANOVA test for mean differences between machines. Write down your conclusion.
+
+```{r echo=TRUE}
+library(readr)
+nestglass <- read_csv("~/Downloads/nestglass.csv")
+View(nestglass)
+str(nestglass)
+library(nlme)
+glass1 <- lme(stress ~ machine, random=~1|head, data = nestglass)
+glass1
+anova(glass1)
+```
+
+$F=0.65532, df = (4,15),p-value = 0.6322$. There is not a significant evidence at the $\alpha=0.05$ level as p-value = 0.6322 \> $\alpha$ = 0.05. Therefore we can conclude that there is no difference between machines in the amount of strain the glass produced can take.
+
+d.  Use output from the `lme` function to estimate the variance components $\sigma_B^2$ and $\sigma^2$.
+
+    $\sigma_B^2=variance~due~to~head~=1.472668^2=2.168751038=2.17$ and $\sigma^2=variance~due~to~error=3.276177^2=10.73333574 = 10.73$
+
+e.  Use the `aov` function to carry out an ANOVA test for mean differences between machines. Write down your conclusion.
+
+    ```{r echo=TRUE}
+    aovglass1 <- aov(stress ~ machine + Error(machine:factor(head)), data = nestglass)
+    summary(aovglass1)
+    ```
+
+    $F=0.655, df = (4,15),p-value = 0.632$.There is not a significant evidence at the $\alpha=0.05$ level as p-value = 0.632 \> $\alpha$ = 0.05. Therefore we can conclude that there is no difference between machines in the amount of strain the glass produced can take.
+
+f.  Use output from the `aov` function to estimate the variance components $\sigma_B^2$ and $\sigma^2$.
+
+    $\hat\sigma^2$ = MSE =10.73
+
+    $MS_{Machine(head)}$ = 19.41 = $\hat\sigma^2+n\hat\sigma^2_B=\frac{19.41-10.73}{4}=2.17,~ \hat\sigma^2_B=2.17$
+
+    3.  Urban population estimation using satellite images} Can the population of an urban area be estimated without taking a census? In the journal \emph{Geographical Analysis} (January 2007) professors at the University of Wisconsin-Milwaukee and Ohio State University demonstrated the use of satellite image maps for estimating urban population. A portion of Columbus, Ohio was partitioned into $n=125$ census block groups and satellite imagery was obtained. For each census block, the following variables were measured: population density ($Y$), percentage of block with low-density residential areas ($X_1$), and percentage of block with high-density residential areas ($X_2$). A multiple regression model was fitted to the data with the following results: $$\hat Y = -0.0304 + 2.006X_{1} + 5.006X_{2}$$
+
+    <!-- -->
+
+    a.  Give an interpretation of each $\beta-$ estimate in the model (including the intercept).
+
+        $\beta_0$ is the intercept at $-0.0304$ which is the population density when both the percentage of block with low density and percentage of block with high density is set at 0.
+
+        $\beta_1$ is the percentage of block with low density, where with each 1% increase in $X_1$, the population density increases by $+2.006$ on average, when $X_2$ is constant
+
+        $\beta_2$ is the percentage of block with high density, where with each 1% increase in $X_2$, the population density increases by $+5.006$ on average, when $X_1$ is constant
+
+    <!-- -->
+
+    4.  Data on prices of diamonds and their characteristics were scrapped from the internet and are available in the dataset \texttt{diamonds.csv}. The data are for 2690 diamonds of a variety of weight (\texttt{carat}), color, clarity, and cut. The data can be used to determine which characteristics most strongly affect diamond price[^1]. We wish to fit a model with \texttt{price} as the response variable and all other variables in the dataset as predictors.
+
+    <!-- -->
+
+    a.  Write the equation and assumptions for a model that includes all four predictors. (Note: Each categorical variable should be represented by a single term in the equation.)
+
+        $price_i= \beta_0+\beta_1carat_i+\beta_2color_i+\beta_3clarity+\beta_4cut_i+\epsilon_i$ with assumptions of $\epsilon_i\sim~iidN(0,\sigma^2)$ and that the expected value of $price_i$ is linear in the parameters.
+
+    b.  In R, how many rows and columns will the design matrix for the entire dataset for the model in part (a) have? (\textit{HINT: Use the \texttt{table} command to view the levels of each categorical predictor.})
+
+[^1]: You may find this website: <https://4cs.gia.edu/en-us/4cs-of-diamond-quality/> useful for learning about what the different diamond characteristics (4Cs) mean.
+
+```{r echo=TRUE}
+library(readr)
+diamonds <- read_csv("~/Downloads/diamonds.csv")
+View(diamonds)
+table(diamonds$color)
+table(diamonds$clarity)
+table(diamonds$cut)
+```
+
+They have 2690 observations, so Rows = 2690. Column = 1 (intercept) + 1 (Carat) + 7 (Color, -1 for reference level) + 3 (Clarity, -1 for reference level + 3 (Cut, -1 for reference level) = 15.
+
+2690 x 15 Design Matrix.
+
+c\. The last 5 observations in the \texttt{diamonds.csv} file are shown below. Write the design matrix for these 5 observations for a model that includes only two predictors: \texttt{carat} and \texttt{cut}.\
+
+```{r echo=TRUE}
+taildiamonds <- tail(diamonds,5)
+diamondsmatrix <- model.matrix(~carat + cut, data = taildiamonds)
+taildiamonds
+diamondsmatrix
+```
+
+d.  Fit the model in part (a) in R, and give an interpretation of the regression coefficient for cut \texttt{Good}.
+
+```{r echo=TRUE}
+diamondfit1 <- lm(price ~ carat + color + clarity + cut, data = diamonds)
+diamondfit1
+summary(diamondfit1)
+```
+
+The $\beta_{cutGood}=-374.14$ this means that the price for good cut diamonds, while holding Carat, Color, and Clarity constant, is predicted to be -\$374.12 dollars less than Excellent Cut diamonds at the reference level.
+
+e.  Using output from part (d), give an estimate of $\sigma^2$.
+
+    $\hat\sigma^2$ can be found by squaring the Residual Standard error in the model. So $\hat\sigma^2=(747.6)^2=558905.5$
+
+<!-- -->
+
+5.  The following two models are fitted to a set of data:
+
+$$Y_i = \beta_0 + \sum_{j=1}^p \beta_j X_{ji} + \epsilon_i,$$ $$Y_i=\beta_0 + \beta_1 X_{1i} + \epsilon_i.$$ From which of the two models could you interpret the value of $\beta_1$ as the change in the average value of $Y$ associated with a unit increase in $X_1$ when all other predictors are held constant.
+
+The first model of $Y_i=\beta_0+ \sum_{j=1}^p \beta_jX_{ji}+\epsilon_{i},$ we can interpret the value of $\beta_1$ as the change in the average value of $Y$ associated with a unit increase in $X_1$ when all other predictors are held constant as it is a multiple linear regression model and $\beta_j$ is a partial regression coefficient where its the change in the average value of $Y$ when the other predictors are held constant. It also cant be model two as $\beta_1$ is the only predictor coefficient in the model, and therefore no other coefficients can be held constant.
